@@ -26,7 +26,12 @@ The `elanpress` patch from Omarchy (`elanpress.patch`) does **not** include
    per-device threshold of `600` via the id table's `driver_data`
    (`ELANPRESS_0C3D`), leaving every other Elan pad on the original `1200`.
 
-Measured on this machine (FeinTech FPS00201, `04f3:0c3d`, 144x64):
+This threshold change is needed for the **Omarchy-packaged / older elanpress
+base** (`elanpress.patch` here), which has an 85% accept gate and 24/8
+stages/pairs.
+
+Measured on this machine (FeinTech FPS00201, `04f3:0c3d`, 144x64) on the
+Omarchy/older elanpress base:
 
 | press            | pairs vs threshold 8 |
 | ---------------- | -------------------- |
@@ -265,13 +270,23 @@ the stock theme.
 
 ## Notes
 
-- Enrollment is **24 touches** by design (more stored touches cover more of the
-  fingertip, which lowers false rejects).
+- Enrollment is **24 touches** by design on the Omarchy/older elanpress base
+  (more stored touches cover more of the fingertip, which lowers false rejects).
 - The reader's threshold is device-specific, so this change does not alter
   behaviour for `04f3:0c4f`, `0c63`, `0c6e`.
 - Upstream: the same change is proposed to the `elanpress` driver as
   [filip-rs/libfprint#14](https://github.com/filip-rs/libfprint/pull/14). Until
   that lands, build this package to get it now.
+
+## Upstream (current elanpress code)
+
+Re-tested on 2026-12-17 on this machine against current upstream `elanpress`
+(ID-only change, default threshold 1200, no per-device delta): settled presses
+reported ~36–41% coverage / ~1040–1090 mean delta, and enrollment completed
+12/12 stages. Current upstream has a 12% min-coverage gate (no 85% accept gate),
+so the 600 threshold is **not needed** there; only the `0x0c3d` ID move is.
+The 600 threshold in this repo remains correct for the Omarchy-packaged older
+`elanpress.patch` base.
 
 ## License
 
